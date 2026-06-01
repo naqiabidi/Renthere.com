@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Renting.com
 
-## Getting Started
+A modern appliance rental marketplace that connects customers with verified rental businesses. Renting.com makes listing and leasing home appliances as fast, seamless, and secure as possible, bridging the gap between consumers and enterprise rental partners.
 
-First, run the development server:
+---
 
+## 🚀 Features
+
+* **Browse & Discover**: View high-quality catalog items across multiple appliance categories.
+* **Smart Search & Filters**: Easily drill down appliances by pricing, brand, condition, and availability.
+* **Premium Booking Checkout**: Guided steps to review delivery, installation preferences, and security deposits.
+* **Interactive Reviews & Ratings**: Share detailed customer feedback and partner scores.
+* **Customer Dashboard**: Track active rentals, upcoming trips, saved wishlists, and order history.
+* **Business Dashboard (Enterprise)**: Complete operational center with inventory tables, income widgets, and analytical widgets.
+* **Booking Management**: Multi-step approvals, rejection notifications, and extension logs.
+* **Reporting & Analytics**: Generate monthly performance charts and download Excel (.xlsx) / CSV financial statements.
+
+---
+
+## 🛠️ Tech Stack
+
+* **Framework**: Next.js 15
+* **Language**: TypeScript
+* **Styling**: Tailwind CSS
+* **Components**: Shadcn UI & Framer Motion
+* **Database**: MongoDB & Mongoose
+* **Authentication**: NextAuth.js
+* **Media Cloud**: Cloudinary
+
+---
+
+## 👥 User Roles
+
+### 1. Customer (Renter)
+* 🔍 **Browse & Search**: Filter verified enterprise inventories.
+* 📅 **Book Appliances**: Establish delivery and secure reservations.
+* 📋 **Trip Manager**: Track historical, active, and pending leases.
+* ❤️ **Wishlist**: Save favorite appliances for quick future access.
+
+### 2. Business (Enterprise Partner)
+* 📦 **Inventory Catalog**: List new appliances, block dates, and edit pricing details.
+* 📝 **Booking Control**: Approve, reject, or extend rental reservations.
+* 📊 **Analytics Hub**: Track monthly revenues, occupancy ratios, and asset performances.
+* 📄 **Financial Reports**: Download formatted operational spreadsheets (.xlsx & .csv).
+
+---
+
+## 🏁 Getting Started
+
+Ensure you have [Node.js](https://nodejs.org/) installed, then spin up the environment in under a minute:
+
+### 1. Install dependencies
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Launch the local development server
+```bash
+npm run dev
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Open the application
+Open your browser and navigate to:
+[http://localhost:3000](http://localhost:3000)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 🚧 Status
 
-To learn more about Next.js, take a look at the following resources:
+Currently under active development.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📄 License
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+This project is licensed under the [MIT License](LICENSE).
