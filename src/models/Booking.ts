@@ -1,28 +1,48 @@
 import mongoose, { Schema, Document, Model, Types } from 'mongoose';
 
 export interface IBooking extends Document {
-  appliance: Types.ObjectId;
-  renter: Types.ObjectId;
+  customerId: Types.ObjectId;
+  productId: Types.ObjectId;
+  businessId: Types.ObjectId;
   startDate: Date;
   endDate: Date;
-  totalPrice: number;
-  status: 'pending' | 'accepted' | 'rejected' | 'cancelled';
+  totalDays: number;
+  subtotal: number;
+  deposit: number;
+  totalAmount: number;
+  bookingStatus: 'pending' | 'accepted' | 'rejected' | 'cancelled' | 'active' | 'completed';
+  paymentStatus: 'pending' | 'paid' | 'refunded' | 'failed';
+  razorpayOrderId?: string;
+  razorpayPaymentId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
 
 const BookingSchema = new Schema<IBooking>(
   {
-    appliance: { type: Schema.Types.ObjectId, ref: 'Appliance', required: true },
-    renter: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    customerId: { type: Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+    productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true, index: true },
+    businessId: { type: Schema.Types.ObjectId, ref: 'Business', required: true, index: true },
     startDate: { type: Date, required: true },
     endDate: { type: Date, required: true },
-    totalPrice: { type: Number, required: true },
-    status: {
+    totalDays: { type: Number, required: true },
+    subtotal: { type: Number, required: true },
+    deposit: { type: Number, required: true },
+    totalAmount: { type: Number, required: true },
+    bookingStatus: {
       type: String,
-      enum: ['pending', 'accepted', 'rejected', 'cancelled'],
+      enum: ['pending', 'accepted', 'rejected', 'cancelled', 'active', 'completed'],
       default: 'pending',
+      index: true,
     },
+    paymentStatus: {
+      type: String,
+      enum: ['pending', 'paid', 'refunded', 'failed'],
+      default: 'pending',
+      index: true,
+    },
+    razorpayOrderId: { type: String },
+    razorpayPaymentId: { type: String },
   },
   { timestamps: true }
 );

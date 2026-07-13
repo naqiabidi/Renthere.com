@@ -2,69 +2,22 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import dbConnect from '@/lib/db';
 import User from '@/models/User';
-import { z } from 'zod';
-
-const customerRegisterSchema = z.object({
-  name: z.string().min(2, 'Name must be at least 2 characters'),
-  email: z.string().email('Invalid email address'),
-  mobileNumber: z.string().regex(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits'),
-  password: z.string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .regex(/[0-9]/, 'Password must contain at least one number')
-    .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
-  rolePreference: z.literal('customer'),
-});
-
-const businessRegisterSchema = z.object({
-  // Company details
-  companyName: z.string().min(2, 'Company name is required'),
-  companyEmail: z.string().email('Invalid email address').refine(
-    (email) => {
-      const domain = email.split('@')[1]?.toLowerCase();
-      const forbiddenDomains = ['gmail.com', 'yahoo.com', 'outlook.com', 'hotmail.com', 'icloud.com', 'aol.com', 'zoho.com', 'protonmail.com', 'mail.com', 'yandex.com'];
-      return domain ? !forbiddenDomains.includes(domain) : false;
-    },
-    { message: 'Please enter a valid business/corporate email domain (non-generic).' }
-  ),
-  companyPhone: z.string().min(10, 'Company phone number must be at least 10 digits'),
-  gstNumber: z.string().regex(/^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/i, 'Please enter a valid 15-digit GSTIN (e.g., 09ABCDE1234F1Z5)'),
-  businessRegistrationNumber: z.string().optional(),
-  businessAddress: z.string().min(5, 'Business address is required'),
-  city: z.string().min(2, 'City is required'),
-  state: z.string().min(2, 'State is required'),
-  pincode: z.string().regex(/^[0-9]{6}$/, 'Pincode must be exactly 6 digits'),
-
-  // Contact Person details
-  contactPersonName: z.string().min(2, 'Contact person name is required'),
-  designation: z.enum(['Owner', 'Manager', 'Director', 'Operations Head']),
-  contactPersonMobileNumber: z.string().regex(/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits'),
-
-  // Credentials
-  password: z.string()
-    .min(8, 'Password must be at least 8 characters')
-    .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .regex(/[0-9]/, 'Password must contain at least one number')
-    .regex(/[^A-Za-z0-9]/, 'Password must contain at least one special character'),
-  rolePreference: z.literal('business'),
-});
-
-const unifiedRegisterSchema = z.discriminatedUnion('rolePreference', [
-  customerRegisterSchema,
-  businessRegisterSchema,
-]);
+import Business from '@/models/Business';
+import { unifiedRegisterSchema } from '@/lib/validators';
+import { signToken } from '@/lib/jwt';
+import { sendEmail } from '@/utils/mailer';
+import crypto from 'crypto';
 
 export async function POST(req: Request) {
   try {
     await dbConnect();
-
     const body = await req.json();
-    
-    // Validate request body based on role Preference
+
+    // Validate body using Zod schema
     const validation = unifiedRegisterSchema.safeParse(body);
     if (!validation.success) {
       const errorMsg = validation.error.issues[0]?.message || 'Invalid input data';
-      return NextResponse.json({ error: errorMsg }, { status: 400 });
+      return NextResponse.json({ success: false, message: errorMsg }, { status: 400 });
     }
 
     const data = validation.data;
@@ -74,7 +27,7 @@ export async function POST(req: Request) {
     const existingUser = await User.findOne({ email: emailToUse.toLowerCase() });
     if (existingUser) {
       return NextResponse.json(
-        { error: 'An account with this email already exists' },
+        { success: false, message: 'An account with this email already exists' },
         { status: 409 }
       );
     }
@@ -82,59 +35,104 @@ export async function POST(req: Request) {
     // Hash password
     const hashedPassword = await bcrypt.hash(data.password, 12);
 
+    // Generate email verification token
+    const verificationToken = crypto.randomBytes(32).toString('hex');
+    const verificationTokenExpire = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
     let user;
+    const userRole = data.rolePreference === 'business' ? 'business' : 'customer';
+
     if (data.rolePreference === 'customer') {
       user = await User.create({
         name: data.name,
         email: data.email.toLowerCase(),
-        mobileNumber: data.mobileNumber,
+        phone: data.mobileNumber,
         password: hashedPassword,
-        rolePreference: 'customer',
-        role: 'CUSTOMER',
-        verificationStatus: 'Approved',
+        role: userRole,
+        isVerified: false,
+        verificationToken,
+        verificationTokenExpire,
       });
     } else {
       user = await User.create({
-        name: data.companyName, // Main name acts as company name for session
+        name: data.companyName,
         email: data.companyEmail.toLowerCase(),
+        phone: data.companyPhone,
         password: hashedPassword,
-        rolePreference: 'business',
-        role: 'BUSINESS',
-        
-        companyName: data.companyName,
-        companyEmail: data.companyEmail.toLowerCase(),
-        companyPhone: data.companyPhone,
+        role: userRole,
+        isVerified: false,
+        verificationToken,
+        verificationTokenExpire,
+      });
+
+      // Automatically create a associated Business record
+      await Business.create({
+        ownerId: user._id,
+        businessName: data.companyName,
+        description: `B2B Enterprise registered by ${data.contactPersonName} (${data.designation})`,
         gstNumber: data.gstNumber.toUpperCase(),
-        businessRegistrationNumber: data.businessRegistrationNumber || '',
-        businessAddress: data.businessAddress,
+        address: data.businessAddress,
         city: data.city,
         state: data.state,
         pincode: data.pincode,
-        
-        contactPersonName: data.contactPersonName,
-        designation: data.designation,
-        contactPersonMobileNumber: data.contactPersonMobileNumber,
-        mobileNumber: data.contactPersonMobileNumber, // fallback mobile number
-        
-        verificationStatus: 'Pending',
+        rating: 0,
+        totalReviews: 0,
       });
     }
 
-    return NextResponse.json(
-      { 
-        message: 'Account created successfully', 
-        user: { 
-          id: user._id.toString(), 
-          name: user.name, 
-          email: user.email 
-        } 
+    // Send verification email
+    const appUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const verifyLink = `${appUrl}/api/auth/verify-email?token=${verificationToken}`;
+    const emailHtml = `
+      <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+        <h2>Welcome to RentHere!</h2>
+        <p>Hi ${user.name},</p>
+        <p>Thank you for registering. Please verify your email account by clicking the link below:</p>
+        <p style="margin: 24px 0;">
+          <a href="${verifyLink}" style="background-color: #3b82f6; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">Verify Email Address</a>
+        </p>
+        <p>This verification link is valid for 24 hours.</p>
+        <p>Best regards,<br/>The RentHere Team</p>
+      </div>
+    `;
+
+    await sendEmail({
+      to: user.email,
+      subject: 'Verify your RentHere email address',
+      html: emailHtml,
+    });
+
+    // Create session JWT token
+    const token = await signToken({ id: user._id.toString(), role: user.role });
+
+    const response = NextResponse.json(
+      {
+        success: true,
+        message: 'Registration successful! Verification email sent.',
+        data: {
+          id: user._id.toString(),
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        },
       },
       { status: 201 }
     );
+
+    // Set HttpOnly secure cookie
+    response.cookies.set('token', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: 'strict',
+      maxAge: 7 * 24 * 60 * 60, // 7 days
+      path: '/',
+    });
+
+    return response;
   } catch (error: any) {
     console.error('Registration API Error:', error);
     return NextResponse.json(
-      { error: 'Something went wrong. Please try again later.' },
+      { success: false, message: 'Something went wrong. Please try again later.' },
       { status: 500 }
     );
   }

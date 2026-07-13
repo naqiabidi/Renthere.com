@@ -2,8 +2,11 @@ import { NextAuthOptions, DefaultSession, DefaultUser } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import GoogleProvider from 'next-auth/providers/google';
 import bcrypt from 'bcryptjs';
-import dbConnect from './db';
+import dbConnect from './mongodb';
 import User from '@/models/User';
+import { verifyToken } from './jwt';
+import { headers } from 'next/headers';
+import { getServerSession } from 'next-auth';
 
 declare module 'next-auth' {
   interface Session {
@@ -51,13 +54,13 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Incorrect password');
         }
 
-        const assignedRole = user.role === 'BUSINESS' || user.rolePreference === 'business' ? 'BUSINESS' : 'CUSTOMER';
+        const assignedRole = user.role === 'BUSINESS' || user.role === 'business' ? 'business' : 'customer';
         return {
           id: user._id.toString(),
           name: user.name,
           email: user.email,
           role: assignedRole,
-          verificationStatus: user.verificationStatus || (assignedRole === 'BUSINESS' ? 'Pending' : 'Approved'),
+          verificationStatus: user.isVerified ? 'Approved' : 'Pending',
         };
       },
     }),
@@ -66,16 +69,16 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = user.role || 'CUSTOMER';
-        token.verificationStatus = (user as any).verificationStatus || (token.role === 'BUSINESS' ? 'Pending' : 'Approved');
+        token.role = user.role || 'customer';
+        token.verificationStatus = (user as any).verificationStatus || (token.role === 'business' ? 'Pending' : 'Approved');
       }
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.id as string;
-        session.user.role = (token.role as string) || 'CUSTOMER';
-        (session.user as any).verificationStatus = (token.verificationStatus as string) || (session.user.role === 'BUSINESS' ? 'Pending' : 'Approved');
+        session.user.role = (token.role as string) || 'customer';
+        (session.user as any).verificationStatus = (token.verificationStatus as string) || (session.user.role === 'business' ? 'Pending' : 'Approved');
       }
       return session;
     },
@@ -87,5 +90,48 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
   },
-  secret: process.env.NEXTAUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET,
 };
+
+// Retrieve authenticated user from either custom JWT cookie or NextAuth session
+export async function getAuthUser(req?: Request) {
+  try {
+    await dbConnect();
+
+    // 1. Check custom JWT in cookies
+    let token: string | null = null;
+    if (req) {
+      const cookiesHeader = req.headers.get('cookie') || '';
+      const match = cookiesHeader.split(';').find((c) => c.trim().startsWith('token='));
+      if (match) {
+        token = match.split('=')[1];
+      }
+    } else {
+      const headerList = await headers();
+      const cookieHeader = headerList.get('cookie') || '';
+      const match = cookieHeader.split(';').find((c) => c.trim().startsWith('token='));
+      if (match) {
+        token = match.split('=')[1];
+      }
+    }
+
+    if (token) {
+      const decoded = await verifyToken(token);
+      if (decoded && decoded.id) {
+        const user = await User.findById(decoded.id).select('-password');
+        if (user) return user;
+      }
+    }
+
+    // 2. Check NextAuth Session
+    const session = await getServerSession(authOptions);
+    if (session?.user?.email) {
+      const user = await User.findOne({ email: session.user.email.toLowerCase() }).select('-password');
+      if (user) return user;
+    }
+  } catch (error) {
+    console.error('Error fetching authenticated user:', error);
+  }
+
+  return null;
+}

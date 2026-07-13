@@ -1,0 +1,228 @@
+{
+  "info": {
+    "name": "RentHere REST API",
+    "description": "Comprehensive Postman collection for testing RentHere backend endpoints including Auth, Business Owner statistics, Product Listings, Search, Bookings, Payments, and Reviews.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Aarav Sharma\",\n  \"email\": \"aarav.customer@example.com\",\n  \"mobileNumber\": \"9876543210\",\n  \"password\": \"Password123!\",\n  \"rolePreference\": \"customer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Register Business Owner",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"companyName\": \"CoolRent Appliances Pvt Ltd\",\n  \"companyEmail\": \"partner@coolrent.com\",\n  \"companyPhone\": \"9876543210\",\n  \"gstNumber\": \"09AAACC1234D1Z5\",\n  \"businessRegistrationNumber\": \"REG-88274819\",\n  \"businessAddress\": \"Sector 14, Indiranagar\",\n  \"city\": \"Lucknow\",\n  \"state\": \"Uttar Pradesh\",\n  \"pincode\": \"226016\",\n  \"contactPersonName\": \"Rahul Sharma\",\n  \"designation\": \"Owner\",\n  \"contactPersonMobileNumber\": \"9876543210\",\n  \"password\": \"Password123!\",\n  \"rolePreference\": \"business\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"aarav.customer@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile Info (me)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "me"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["api", "auth", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Business",
+      "item": [
+        {
+          "name": "Get Business Profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/business",
+              "host": ["{{base_url}}"],
+              "path": ["api", "business"]
+            }
+          }
+        },
+        {
+          "name": "Get Owner Stats",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/business/stats",
+              "host": ["{{base_url}}"],
+              "path": ["api", "business", "stats"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products & Search",
+      "item": [
+        {
+          "name": "Create Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryId\": \"[PLACEHOLDER_CATEGORY_ID]\",\n  \"title\": \"LG 1.5 Ton Split AC\",\n  \"description\": \"Energy efficient 5-star inverter split air conditioner for cooling large rooms.\",\n  \"pricePerDay\": 750,\n  \"securityDeposit\": 2000,\n  \"availableQuantity\": 5,\n  \"city\": \"Lucknow\",\n  \"address\": \"Vibhuti Khand, Gomti Nagar\",\n  \"specifications\": {\n    \"Ton\": \"1.5\",\n    \"Inverter\": \"Yes\",\n    \"Star Rating\": \"5 Star\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/products",
+              "host": ["{{base_url}}"],
+              "path": ["api", "products"]
+            }
+          }
+        },
+        {
+          "name": "Unified Search (Keyword + Location)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/api/search?search=LG&city=Lucknow&minPrice=100&maxPrice=1000",
+              "host": ["{{base_url}}"],
+              "path": ["api", "search"],
+              "query": [
+                { "key": "search", "value": "LG" },
+                { "key": "city", "value": "Lucknow" },
+                { "key": "minPrice", "value": "100" },
+                { "key": "maxPrice", "value": "1000" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings & Payments",
+      "item": [
+        {
+          "name": "Book Product",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"productId\": \"[PLACEHOLDER_PRODUCT_ID]\",\n  \"startDate\": \"2026-07-20\",\n  \"endDate\": \"2026-07-25\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/bookings",
+              "host": ["{{base_url}}"],
+              "path": ["api", "bookings"]
+            }
+          }
+        },
+        {
+          "name": "Create Razorpay Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingId\": \"[PLACEHOLDER_BOOKING_ID]\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/order",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "order"]
+            }
+          }
+        },
+        {
+          "name": "Verify Razorpay Payment",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"razorpayOrderId\": \"[PLACEHOLDER_ORDER_ID]\",\n  \"razorpayPaymentId\": \"[PLACEHOLDER_PAYMENT_ID]\",\n  \"razorpaySignature\": \"simulated\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/payments/verify",
+              "host": ["{{base_url}}"],
+              "path": ["api", "payments", "verify"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    }
+  ]
+}
