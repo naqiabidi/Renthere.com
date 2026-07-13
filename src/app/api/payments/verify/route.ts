@@ -4,6 +4,7 @@ import dbConnect from '@/lib/db';
 import Booking from '@/models/Booking';
 import Product from '@/models/Product';
 import Notification from '@/models/Notification';
+import env from '@/lib/env';
 
 export async function POST(req: Request) {
   try {
@@ -27,7 +28,7 @@ export async function POST(req: Request) {
     if (razorpayOrderId.startsWith('order_simulated_') && razorpaySignature === 'simulated') {
       isVerified = true;
     } else {
-      const key_secret = process.env.RAZORPAY_KEY_SECRET;
+      const key_secret = env.RAZORPAY_KEY_SECRET;
       if (!key_secret) {
         return NextResponse.json({ success: false, message: 'Razorpay secret config missing on server' }, { status: 500 });
       }

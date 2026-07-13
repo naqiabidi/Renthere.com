@@ -4,6 +4,7 @@ import dbConnect from '@/lib/db';
 import User from '@/models/User';
 import { forgotPasswordSchema } from '@/lib/validators';
 import { sendEmail } from '@/utils/mailer';
+import env from '@/lib/env';
 
 export async function POST(req: Request) {
   try {
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
     // Validate email inputs
     const validation = forgotPasswordSchema.safeParse(body);
     if (!validation.success) {
-      const errorMsg = validation.error.issues[0]?.message || 'Invalid email address';
+      const errorMsg = validation.error.issues[0]?.message || 'Invalid input data';
       return NextResponse.json({ success: false, message: errorMsg }, { status: 400 });
     }
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
       // Return 200 even if user doesn't exist for user enumeration security
       return NextResponse.json({
         success: true,
-        message: 'If that email is registered, a password reset link has been sent.',
+        message: 'If a matching email exists, a password reset link has been dispatched.',
       });
     }
 
@@ -39,7 +40,7 @@ export async function POST(req: Request) {
     await user.save();
 
     // Send reset email
-    const appUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const appUrl = env.NEXTAUTH_URL;
     const resetLink = `${appUrl}/auth/reset-password?token=${resetToken}`;
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">

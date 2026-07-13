@@ -7,6 +7,7 @@ import { unifiedRegisterSchema } from '@/lib/validators';
 import { signToken } from '@/lib/jwt';
 import { sendEmail } from '@/utils/mailer';
 import crypto from 'crypto';
+import env from '@/lib/env';
 
 export async function POST(req: Request) {
   try {
@@ -81,7 +82,7 @@ export async function POST(req: Request) {
     }
 
     // Send verification email
-    const appUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const appUrl = env.NEXTAUTH_URL;
     const verifyLink = `${appUrl}/api/auth/verify-email?token=${verificationToken}`;
     const emailHtml = `
       <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">

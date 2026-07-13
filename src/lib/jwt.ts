@@ -1,11 +1,12 @@
 import { SignJWT, jwtVerify } from 'jose';
+import env from './env';
 
 const getSecretKey = () => {
-  const secret = process.env.JWT_SECRET || 'FallbackRentHereSecretKeyAtLeast32Chars';
+  const secret = env.JWT_SECRET;
   return new TextEncoder().encode(secret);
 };
 
-export async function signToken(payload: Record<string, any>, expiry: string = '7d'): Promise<string> {
+export async function signToken(payload: Record<string, any>, expiry: string = env.JWT_EXPIRE): Promise<string> {
   const secretKey = getSecretKey();
   return await new SignJWT(payload)
     .setProtectedHeader({ alg: 'HS256' })

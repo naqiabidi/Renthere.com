@@ -1,10 +1,11 @@
 import { v2 as cloudinary } from 'cloudinary';
+import env from './env';
 
 // Configure Cloudinary from environment variables
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || '',
-  api_key: process.env.CLOUDINARY_API_KEY || '',
-  api_secret: process.env.CLOUDINARY_API_SECRET || '',
+  cloud_name: env.CLOUDINARY_CLOUD_NAME || '',
+  api_key: env.CLOUDINARY_API_KEY || '',
+  api_secret: env.CLOUDINARY_API_SECRET || '',
 });
 
 /**
@@ -13,7 +14,7 @@ cloudinary.config({
  */
 export async function uploadToCloudinary(fileBuffer: Buffer, folder: string = 'renthere'): Promise<string> {
   return new Promise((resolve, reject) => {
-    if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
+    if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) {
       // Mock upload for development/testing if Cloudinary credentials are not configured
       console.warn('Cloudinary credentials missing. Returning local mock URL.');
       return resolve(`/mock_uploads/${Date.now()}_image.png`);

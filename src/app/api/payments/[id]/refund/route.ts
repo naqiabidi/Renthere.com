@@ -3,6 +3,7 @@ import { getAuthUser } from '@/lib/auth';
 import Booking from '@/models/Booking';
 import Razorpay from 'razorpay';
 import dbConnect from '@/lib/db';
+import env from '@/lib/env';
 
 export async function POST(
   req: Request,
@@ -32,8 +33,8 @@ export async function POST(
     }
 
     // Safety fallback: Check if Razorpay keys are set
-    const key_id = process.env.RAZORPAY_KEY_ID;
-    const key_secret = process.env.RAZORPAY_KEY_SECRET;
+    const key_id = env.RAZORPAY_KEY_ID;
+    const key_secret = env.RAZORPAY_KEY_SECRET;
 
     if (!key_id || !key_secret || !booking.razorpayPaymentId) {
       console.warn('Razorpay configuration missing. Simulating mock refund process.');

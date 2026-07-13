@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { verifyToken } from './lib/jwt';
 import { getToken } from 'next-auth/jwt';
+import env from './lib/env';
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
@@ -19,7 +20,7 @@ export async function middleware(req: NextRequest) {
     try {
       const nextAuthToken = await getToken({
         req,
-        secret: process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET || 'FallbackRentHereSecretKeyAtLeast32Chars',
+        secret: env.NEXTAUTH_SECRET || env.JWT_SECRET,
       });
       if (nextAuthToken) {
         decodedUser = {

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import env from '../lib/env';
 
 export async function sendEmail({
   to,
@@ -9,11 +10,11 @@ export async function sendEmail({
   subject: string;
   html: string;
 }): Promise<void> {
-  const host = process.env.SMTP_HOST;
-  const port = parseInt(process.env.SMTP_PORT || '587', 10);
-  const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
-  const from = process.env.SMTP_FROM || 'noreply@renthere.com';
+  const host = env.SMTP_HOST;
+  const port = env.SMTP_PORT;
+  const user = env.SMTP_USER;
+  const pass = env.SMTP_PASS;
+  const from = env.SMTP_FROM;
 
   // Safeguard if SMTP parameters are missing
   if (!host || !user || !pass) {

@@ -7,6 +7,7 @@ import User from '@/models/User';
 import { verifyToken } from './jwt';
 import { headers } from 'next/headers';
 import { getServerSession } from 'next-auth';
+import env from './env';
 
 declare module 'next-auth' {
   interface Session {
@@ -26,8 +27,8 @@ declare module 'next-auth' {
 export const authOptions: NextAuthOptions = {
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID || 'mock',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET || 'mock',
+      clientId: env.GOOGLE_CLIENT_ID || 'mock',
+      clientSecret: env.GOOGLE_CLIENT_SECRET || 'mock',
     }),
     CredentialsProvider({
       name: 'Credentials',
@@ -90,7 +91,7 @@ export const authOptions: NextAuthOptions = {
   session: {
     strategy: 'jwt',
   },
-  secret: process.env.NEXTAUTH_SECRET || process.env.JWT_SECRET,
+  secret: env.NEXTAUTH_SECRET || env.JWT_SECRET,
 };
 
 // Retrieve authenticated user from either custom JWT cookie or NextAuth session
