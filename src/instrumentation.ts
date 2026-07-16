@@ -5,5 +5,11 @@ export async function register() {
   }
 
   // Dynamically load the Zod environment schema helper to validate environment variables
-  await import('./lib/env');
+  const { envErrors } = await import('./lib/env');
+
+  // Display the startup dashboard only in development mode on the Node.js runtime
+  if (process.env.NODE_ENV === 'development' && process.env.NEXT_RUNTIME === 'nodejs') {
+    const { runStartupDashboard } = await import('./lib/startup');
+    await runStartupDashboard(envErrors);
+  }
 }

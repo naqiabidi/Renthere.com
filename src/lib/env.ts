@@ -25,6 +25,7 @@ const envSchema = z.object({
 const isBuildPhase = process.env.NEXT_PHASE === 'phase-production-build';
 
 let parsedEnv: z.infer<typeof envSchema>;
+const envErrors: string[] = [];
 
 if (isBuildPhase) {
   // Use mock config parameters during compilation to avoid build crashes
@@ -40,14 +41,24 @@ if (isBuildPhase) {
 } else {
   const result = envSchema.safeParse(process.env);
   if (!result.success) {
-    console.error('❌ Environment validation failed:');
-    const formattedErrors = result.error.format();
-    console.error(JSON.stringify(formattedErrors, null, 2));
-    throw new Error(`Invalid environment configuration: ${JSON.stringify(formattedErrors._errors)}`);
+    const errorDetails = result.error.issues;
+    envErrors.push(...errorDetails.map(err => err.path.join('.')).filter(Boolean));
+
+    if (process.env.NODE_ENV !== 'development') {
+      console.error('❌ Environment validation failed:');
+      const formattedErrors = result.error.format();
+      console.error(JSON.stringify(formattedErrors, null, 2));
+      throw new Error(`Invalid environment configuration: ${JSON.stringify(formattedErrors._errors)}`);
+    }
+    
+    // Fallback/Mock to prevent crashing in development mode before startup dashboard runs
+    parsedEnv = process.env as any;
+  } else {
+    parsedEnv = result.data;
   }
-  parsedEnv = result.data;
 }
 
 export const env = parsedEnv;
+export { envErrors };
 export default env;
 export type EnvType = z.infer<typeof envSchema>;
